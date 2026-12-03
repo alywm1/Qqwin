@@ -10,7 +10,10 @@ workflows:
     scripts:
       - name: Create Android project
         script: |
-          if [ ! -d android ]; then
+          if [ ! -f android/app/build.gradle.kts ] && [ ! -f android/app/build.gradle ]; then
+            echo "Android project is incomplete. Recreating..."
+            rm -rf android
+
             flutter create \
               --platforms=android \
               --org com.qwenchat \
@@ -22,17 +25,28 @@ workflows:
           python3 - <<'PY'
           from pathlib import Path
 
-          p = Path("android/app/build.gradle.kts")
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
 
-          if not p.exists():
+          if kts.exists():
+              p = kts
+              s = p.read_text()
+              s = s.replace(
+                  "minSdk = flutter.minSdkVersion",
+                  "minSdk = 26"
+              )
+          elif groovy.exists():
+              p = groovy
+              s = p.read_text()
+              s = s.replace(
+                  "minSdkVersion flutter.minSdkVersion",
+                  "minSdkVersion 26"
+              )
+          else:
               raise SystemExit("Android Gradle file not found")
 
-          s = p.read_text()
-          s = s.replace(
-              "minSdk = flutter.minSdkVersion",
-              "minSdk = 26"
-          )
           p.write_text(s)
+          print("Android configured successfully")
           PY
 
       - name: Get dependencies
