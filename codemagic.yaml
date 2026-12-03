@@ -25,22 +25,14 @@ workflows:
           p = Path("android/app/build.gradle.kts")
 
           if not p.exists():
-              raise SystemExit("Android Gradle file not found: " + str(p))
+              raise SystemExit("Android Gradle file not found")
 
           s = p.read_text()
-
           s = s.replace(
               "minSdk = flutter.minSdkVersion",
               "minSdk = 26"
           )
-
-          s = s.replace(
-              "ndkVersion = flutter.ndkVersion",
-              'ndkVersion = "27.0.12077973"'
-          )
-
           p.write_text(s)
-          print("Android settings configured.")
           PY
 
       - name: Get dependencies
@@ -49,14 +41,8 @@ workflows:
       - name: Analyze project
         script: flutter analyze
 
-      - name: Build release APK
+      - name: Build APK
         script: flutter build apk --release
 
     artifacts:
       - build/app/outputs/flutter-apk/app-release.apk
-
-    publishing:
-      email:
-        notify:
-          success: true
-          failure: true
