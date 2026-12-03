@@ -1,0 +1,62 @@
+workflows:
+  qwen-chat:
+    name: Qwen Chat APK
+    max_build_duration: 120
+    instance_type: linux_x2
+
+    environment:
+      flutter: stable
+
+    scripts:
+      - name: Create Android project
+        script: |
+          if [ ! -d android ]; then
+            flutter create \
+              --platforms=android \
+              --org com.qwenchat \
+              --project-name qwen_chat .
+          fi
+
+      - name: Configure Android
+        script: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("android/app/build.gradle.kts")
+
+          if not p.exists():
+              raise SystemExit("Android Gradle file not found: " + str(p))
+
+          s = p.read_text()
+
+          s = s.replace(
+              "minSdk = flutter.minSdkVersion",
+              "minSdk = 26"
+          )
+
+          s = s.replace(
+              "ndkVersion = flutter.ndkVersion",
+              'ndkVersion = "27.0.12077973"'
+          )
+
+          p.write_text(s)
+          print("Android settings configured.")
+          PY
+
+      - name: Get dependencies
+        script: flutter pub get
+
+      - name: Analyze project
+        script: flutter analyze
+
+      - name: Build release APK
+        script: flutter build apk --release
+
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+
+    publishing:
+      email:
+        notify:
+          success: true
+          failure: true
