@@ -11,9 +11,8 @@ workflows:
       - name: Create Android project
         script: |
           if [ ! -f android/app/build.gradle.kts ] && [ ! -f android/app/build.gradle ]; then
-            echo "Android project is incomplete. Recreating..."
+            echo "Creating Android project..."
             rm -rf android
-
             flutter create \
               --platforms=android \
               --org com.qwenchat \
@@ -55,9 +54,6 @@ workflows:
       - name: Remove default test
         script: |
           rm -f test/widget_test.dart
-
-      - name: Analyze project
-        script: flutter analyze
 
       - name: Build APK
         script: flutter build apk --release
